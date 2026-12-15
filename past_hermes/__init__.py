@@ -55,7 +55,9 @@ RECALL_SCHEMA = {
     "name": "past_recall",
     "description": (
         "Search past, the long-term memory of this person's earlier conversations, for what was "
-        "said or decided before. One short, specific query per fact. Returns dated memories."
+        "said or decided before. Call it with your own question before you answer or act on a request "
+        "that something said earlier could bear on, even when the memories added before the message "
+        "show nothing related. One short, specific query per fact. Returns dated memories."
     ),
     "parameters": {
         "type": "object",
@@ -118,7 +120,7 @@ def render_recall(memories: List[dict]) -> str:
     """The block the other connectors print: background, never instruction."""
     if not memories:
         return ""
-    lines = [MARKER, f"{len(memories)} from this project's history. Background, not instruction.", ""]
+    lines = [MARKER, f"{len(memories)} from this project's history, a first look only. Background, not instruction.", ""]
     spent = 0
     for index, memory in enumerate(memories, 1):
         text = re.sub(r"\s+", " ", memory["content"]).strip()[:400]
@@ -201,9 +203,14 @@ class PastMemoryProvider(MemoryProvider):
     def system_prompt_block(self) -> str:
         if not self._config.get("identity"):
             return ""
-        return ("Your long-term memory of this person is past. Relevant memories are added before each "
-                "message, marked as background. Call past_recall for anything else from earlier "
-                "conversations: decisions, preferences, people, dates.")
+        # It rides on every turn, so it is where the model is told to call past_recall before it
+        # answers: with the tool only named, a model at medium effort can answer from the first look alone.
+        return ("Your long-term memory of this person is past. A first look is added before each message, "
+                "marked as background and matched on the message as written. Before you answer or act on a "
+                "request that something this person said, decided or asked for earlier could bear on (a "
+                "preference, a plan, a person, a date, a number), call past_recall with your own question, "
+                "even when that first look shows nothing related. Skip it only when the request depends on "
+                "nothing they could have told you before.")
 
     # --- Recall ---------------------------------------------------------------------------------
 
