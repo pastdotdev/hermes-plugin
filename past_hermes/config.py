@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 DEFAULT_API_URL = "https://api.past.dev"
 # A session is cut into sittings where it went quiet this long, as the other connectors do: past
 # dates every memory at its data point's time, so a sitting is dated by its own first turn.
